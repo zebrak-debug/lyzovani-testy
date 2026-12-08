@@ -43,7 +43,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <svg class="mt" viewBox="0 0 560 220" aria-hidden="true"><path d="M0 220 L150 70 L210 120 L300 20 L400 130 L450 95 L560 200 L560 220Z" fill="#fff"/><path d="M300 20 L330 55 L310 50 L290 62 L275 46Z" fill="#003a4a" opacity=".5"/></svg>
   <div class="wrap">
     <h1>Testy z metodiky zjazdového lyžování</h1>
-    <p>Inštruktor alpských disciplín, 1. stupeň. Vyber kapitolu, odpovídej a hned uvidíš, jestli máš pravdu a proč.</p>
+    <p>Inštruktor alpských disciplín, 1. stupeň. Vyber kapitolu, odpovídej a hned uvidíš, jestli máš pravdu, proč, a kde přesně to v metodice najdeš.</p>
     <nav class="chips" id="chips" aria-label="Kapitoly"></nav>
   </div>
 </header>
@@ -74,6 +74,8 @@ main{padding:clamp(22px,4vw,44px) max(5vw,16px) 64px}
 .opt.bad .l{color:var(--bad)}
 .ex{margin-top:12px;font-size:14.5px;color:var(--mute);border-left:3px solid var(--line);padding-left:12px}
 .ex b{color:var(--ink)}
+.src{margin-top:8px;font-size:14px;background:light-dark(#eef4f6,#0e2f39);border-radius:8px;padding:8px 12px;color:var(--ink)}
+.src i{font-style:normal;font-weight:600}
 .res{background:var(--band);color:#fff;border-radius:16px;padding:24px clamp(18px,3vw,30px);margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
 .res .big{font-family:Outfit;font-weight:800;font-size:clamp(34px,6vw,52px);line-height:1}
 .res p{margin:4px 0 0;color:#b9d4dc}
@@ -239,6 +241,24 @@ const C=[
 ["Co má vždy přednost před plánem lekce?",["Bezpečnost","Přání rodičů","Délka lekce","Počet cvičení"],"Bezpečnost má vždy přednost."]]}
 ];
 
+const H={rozcviceni:"Rozcvičenie",uvod:"1. Úvod – privykanie na výstroj",spadnice:"2. Zjazd po spádnici",pluh:"3. Zjazd v pluhu","pluhovy-oblouk":"4. Pluhový oblúk",traverz:"5. Traverz zosúvaním",privratny:"6. Prívratný oblúk",hulky:"7. Používanie palíc",paralelni:"8. Paralelný oblúk – dlhý polomer",vleky:"9.1 Jazda na vlekoch a lanovkách",switch:"9.2 Jazda na switch po spádnici","switch-oblouk":"9.3 Pluhový oblúk na switch",bezpecnost:"9.4 Bezpečnosť na svahu",skupina:"9.5 Organizácia skupiny",lekce:"9.6 Organizácia lekcie"};
+const S={
+rozcviceni:["Cieľ|4","Cvičenia → Bez lyží (5. odrážka)|4","Cvičenia → S lyžami (2. odrážka)|4","Poznámka → Vedeli ste, že rozcvička (3. odrážka)|4","Tipy|4","Tipy|4","Cvičenia → S lyžami (5. odrážka)|4"],
+uvod:["Cieľ|5","Terén|5","Cvičenia, bod 2|5","Cvičenia, bod 4|5","Cvičenia, bod 7|5","Cvičenia, bod 8|5","Tipy → Vstávanie|5","Tipy → Vstávanie (poslední věta)|5","Tipy (první odstavec)|5"],
+spadnice:["Cieľ|6","Terén|6","Popis pozície (1. odrážka)|6","Popis pozície (3. odrážka)|6","Popis pozície (5. odrážka)|6","Cvičenia, bod 2|6","Cvičenia, bod 6|6","Tipy (2. odrážka)|6","Tipy (1. odrážka)|6"],
+pluh:["Cieľ|8","Popis pozície (1. odrážka)|8","Popis pozície (2. odrážka)|8","Cvičenia, bod 1|8","Tipy (1. odrážka, tučně)|8","Tipy (1. odrážka)|8","Tipy (2. odrážka)|8","Zdokonaľovacie cvičenia (3. odrážka)|8"],
+"pluhovy-oblouk":["Cieľ|10","Terén|10","Popis pohybu (1. odrážka)|10","Popis pohybu (3. odrážka)|10","Cvičenia, bod 1 – puller|10","Cvičenia, bod 1 – pusher|10","Zdokonaľovacie cvičenia (poslední odrážka)|10","Popis pohybu (poslední odrážka)|10","Tipy|10","Cvičenia, body 1–5|10"],
+traverz:["Cieľ|12","Terén|12","Popis základného zjazdového postoja (2. odrážka)|12","Popis základného zjazdového postoja (3. odrážka)|12","Popis základného zjazdového postoja (1. a 6. odrážka)|12","Popis základného zjazdového postoja (5. odrážka)|12","Popis pohybu (1. odrážka)|12","Popis pohybu (3. odrážka)|12","Zdokonaľovacie cvičenia (3. odrážka)|12","Zdokonaľovacie cvičenia (7. odrážka)|12"],
+privratny:["Cieľ|14","Terén|14","Popis pohybu (1. odrážka)|14","Popis pohybu (3. odrážka)|14","Popis pohybu (4. odrážka)|14","Popis pohybu (5. odrážka)|14","Zdokonaľovacie cvičenia (1. odrážka)|14","Zdokonaľovacie cvičenia (4. odrážka)|14"],
+hulky:["Cieľ|16","Terén|16","Popis pohybu (1. odrážka)|16","Popis pohybu (1. odrážka)|16","Popis pohybu (2. odrážka)|16","Cvičenia (2. odrážka)|16","Tipy|16","Cvičenia (3. odrážka)|16"],
+paralelni:["Cieľ|18","Terén + Tipy|18","Popis pohybu (3. odrážka)|18","Popis pohybu (4. odrážka)|18","Popis pohybu (poslední odrážka)|18","Cvičenia, bod 1|18","Zdokonaľovacie cvičenia (4. odrážka)|18","Zdokonaľovacie cvičenia (poslední odrážka)|18"],
+vleky:["Kedy (1. odrážka)|20","Kedy (2. odrážka)|20","Kedy → Zásada|20","Typy zariadení → Detské (lanové) vleky|21","Typy zariadení → Tanierové a kotvové vleky|21","Typy zariadení → Tanierové a kotvové vleky|21","Poradie inštruktora → Sedačková lanovka|21","Poradie inštruktora → Pozemné vleky|21","Pád na vleku|21","Kontrolný zoznam (3. odrážka)|20","Kontrolný zoznam (1. odrážka)|20"],
+switch:["Popis postoja (1. odrážka)|22","Terén|22","Popis postoja (3. odrážka)|22","Popis pohybu (2. odrážka)|22","Bezpečnosť (1. odrážka)|23","Bezpečnosť (3. odrážka)|23","Najčastejšie chyby|23","Cvičenia → Aplikácia v pároch, bod 1|22","Bezpečnosť (2. odrážka)|23"],
+"switch-oblouk":["Terén|24","Popis pohybu (2. odrážka)|24","Popis pohybu (3. odrážka) + Najčastejšie chyby|24","Popis pohybu (5. odrážka)|24","Bezpečnosť (3. odrážka)|25","Najčastejšie chyby (2. odrážka)|24","Tipy (1. odrážka)|25","Bezpečnosť (1. odrážka)|25","Tipy (2. odrážka)|25"],
+bezpecnost:["Kontrolný zoznam pred lekciou (1. odrážka)|26","Kontrolný zoznam pred lekciou (2. odrážka)|26","Kontrolný zoznam pred lekciou (4. odrážka) + Postup pri úraze, bod 4|26–27","10 FIS pravidiel, bod 3|26","10 FIS pravidiel, bod 6|26","10 FIS pravidiel, bod 7|26","Postup pri úraze, bod 1|27","Postup pri úraze, bod 2|27","Počasie a podmienky (1. odrážka)|27","Počasie a podmienky (2. odrážka)|27","Tipy (2. odrážka)|27"],
+skupina:["Zloženie skupiny (2. odrážka)|28","Postavenie pri výklade a ukážke (1. odrážka)|28","Postavenie pri výklade a ukážke (3. odrážka)|28","Zastavenie (2. odrážka)|28","Formy jazdy skupiny (1. odrážka)|28","Formy jazdy skupiny (2. odrážka)|28","Signály a pravidlá skupiny, bod 1|29","Signály a pravidlá skupiny, bod 3|29","Deti, bod 4|29","Deti, bod 2|29"],
+lekce:["Príprava (2. odrážka)|30","Príprava (4. odrážka)|30","Prispôsobenie skupine → tabulka, řádek Má strach|30","Prispôsobenie skupine → tabulka, řádek Športový, motivovaný|30","Štruktúra lekcie → Hlavná časť|30","Postup pri nácviku nového prvku|31","Postup pri nácviku nového prvku, bod 1|31","Postup pri nácviku nového prvku, bod 5|31","Po lekcii – reflexia|31","Tipy (3. odrážka)|31"]};
+const where=(c,i)=>{const [sec,pg]=(S[c.id][i]||"|").split("|");return `<div class="src"><b>Kde to najdeš:</b> kapitola <i>${H[c.id]}</i> → ${sec} · str. ${pg} v PDF</div>`};
 const L="ABCD";
 let st={};try{st=JSON.parse(localStorage.getItem("lyz-testy")||"{}")}catch(e){}
 const save=()=>{try{localStorage.setItem("lyz-testy",JSON.stringify(st))}catch(e){}};
@@ -258,7 +278,7 @@ function draw(){
   app.innerHTML=`<div class="head"><div><div class="k">Kapitola ${idx+1} z ${C.length} · ${tot} otázek</div><h2>${cur.t}</h2></div>
   <div class="meter"><div class="bar"><i style="width:${s.n/tot*100}%"></i></div><small>Zodpovězeno ${s.n}/${tot} · správně ${s.ok}</small></div></div>
   <div class="tools"><button class="btn" data-a="reset">Začít znovu</button><button class="btn" data-a="mix">Zamíchat odpovědi</button></div>
-  ${cur.q.map((q,i)=>{const pick=a[i],done=pick!==undefined;return `<section class="q"><h3><span>${i+1}.</span>${q[0]}</h3><div class="opts">${ord(cur,i).map((o,j)=>{let cl="";if(done){if(o===0)cl="ok";else if(o===pick)cl="bad"}return `<button class="opt ${cl}" data-q="${i}" data-o="${o}" ${done?"disabled":""}><span class="l">${L[j]}</span><span>${q[1][o]}</span></button>`}).join("")}</div>${done?`<div class="ex"><b>${pick===0?"Správně.":"Špatně – správně je: "+q[1][0]+"."}</b> ${q[2]}</div>`:""}</section>`}).join("")}
+  ${cur.q.map((q,i)=>{const pick=a[i],done=pick!==undefined;return `<section class="q"><h3><span>${i+1}.</span>${q[0]}</h3><div class="opts">${ord(cur,i).map((o,j)=>{let cl="";if(done){if(o===0)cl="ok";else if(o===pick)cl="bad"}return `<button class="opt ${cl}" data-q="${i}" data-o="${o}" ${done?"disabled":""}><span class="l">${L[j]}</span><span>${q[1][o]}</span></button>`}).join("")}</div>${done?`<div class="ex"><b>${pick===0?"Správně.":"Špatně – správně je: "+q[1][0]+"."}</b> ${q[2]}</div>${where(cur,i)}`:""}</section>`}).join("")}
   ${s.n===tot?`<div class="res"><div><div class="big">${s.ok}/${tot}</div><p>${s.ok===tot?"Bez chyby, výborně.":s.ok/tot>=.75?"Dobrá práce – projdi si chybné odpovědi.":"Tuhle kapitolu si ještě zopakuj."}</p></div><div class="tools" style="margin:0"><button class="btn ghost" data-a="reset">Zkusit znovu</button>${idx<C.length-1?`<button class="btn" data-a="next">Další kapitola →</button>`:""}</div></div>`:""}`;
   drawChips();
 }

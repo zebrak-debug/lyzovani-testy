@@ -43,7 +43,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <svg class="mt" viewBox="0 0 560 220" aria-hidden="true"><path d="M0 220 L150 70 L210 120 L300 20 L400 130 L450 95 L560 200 L560 220Z" fill="#fff"/><path d="M300 20 L330 55 L310 50 L290 62 L275 46Z" fill="#003a4a" opacity=".5"/></svg>
   <div class="wrap">
     <h1>Testy z metodiky zjazdového lyžování</h1>
-    <p>Inštruktor alpských disciplín, 1. stupeň. Vyber kapitolu, odpovídej a hned uvidíš, jestli máš pravdu, proč, a kde přesně to v metodice najdeš.</p>
+    <p>Inštruktor alpských disciplín, 1. stupeň. Vyber kapitolu, odpovídej a hned uvidíš, jestli máš pravdu, proč, a kde přesně to v metodice najdeš. Na konci klikni na Hotovo a dostaneš hodnocení.</p>
     <nav class="chips" id="chips" aria-label="Kapitoly"></nav>
   </div>
 </header>
@@ -76,9 +76,18 @@ main{padding:clamp(22px,4vw,44px) max(5vw,16px) 64px}
 .ex b{color:var(--ink)}
 .src{margin-top:8px;font-size:14px;background:light-dark(#eef4f6,#0e2f39);border-radius:8px;padding:8px 12px;color:var(--ink)}
 .src i{font-style:normal;font-weight:600}
-.res{background:var(--band);color:#fff;border-radius:16px;padding:24px clamp(18px,3vw,30px);margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.res{background:var(--band);color:#fff;border-radius:16px;padding:24px clamp(18px,3vw,30px);margin-top:22px;scroll-margin-top:16px}
 .res .big{font-family:Outfit;font-weight:800;font-size:clamp(34px,6vw,52px);line-height:1}
 .res p{margin:4px 0 0;color:#b9d4dc}
+.res h3{font-size:20px;margin:22px 0 10px;color:#fff}
+.rtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:18px}
+.k2{font-size:13px;color:#b9d4dc;margin-bottom:6px}
+.res .gr{color:#fff;font-size:18px;margin-top:8px}.res .gr b{color:var(--acc)}
+.cnt{display:flex;gap:10px;flex-wrap:wrap}.cnt div{background:#0a4b5d;border-radius:12px;padding:10px 16px;min-width:96px;font-size:13px;color:#b9d4dc}.cnt b{display:block;font-family:Outfit;font-size:26px;color:#fff;line-height:1.1}
+.rbar{display:flex;height:10px;border-radius:99px;background:#2b6273;overflow:hidden;margin-top:18px}.rbar .o{background:#5fd59a}.rbar .x{background:var(--acc)}
+.miss{margin:0;padding-left:0;list-style:none;display:grid;gap:8px}.miss li{background:#0a4b5d;border-radius:10px;padding:12px 14px;display:grid;gap:3px;font-size:14.5px;color:#d6e8ee}.miss b{color:#fff}.miss .r{color:#8ee8b6}.miss .w{color:#b9d4dc;font-size:13px}
+.fin{margin-top:22px;background:var(--card);border:2px solid var(--band);border-radius:16px;padding:18px clamp(16px,3vw,26px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}.fin span{display:block;color:var(--mute);font-size:14.5px}
+.opt.skip{border-style:dashed}
 .res .btn{background:#fff;color:#003a4a;border-color:#fff}
 .res .btn.ghost{background:transparent;color:#fff;border-color:#4b8090}
 </style>
@@ -261,35 +270,50 @@ lekce:["Príprava (2. odrážka)|30","Príprava (4. odrážka)|30","Prispôsoben
 const where=(c,i)=>{const [sec,pg]=(S[c.id][i]||"|").split("|");return `<div class="src"><b>Kde to najdeš:</b> kapitola <i>${H[c.id]}</i> → ${sec} · str. ${pg} v PDF</div>`};
 const L="ABCD";
 let st={};try{st=JSON.parse(localStorage.getItem("lyz-testy")||"{}")}catch(e){}
-const save=()=>{try{localStorage.setItem("lyz-testy",JSON.stringify(st))}catch(e){}};
+let fin={};try{fin=JSON.parse(localStorage.getItem("lyz-testy-fin")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("lyz-testy",JSON.stringify(st));localStorage.setItem("lyz-testy-fin",JSON.stringify(fin))}catch(e){}};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const order={};
 const ord=(c,i)=>{const k=c.id+i;return order[k]||(order[k]=shuf([0,1,2,3]))};
 const ans=c=>st[c.id]||(st[c.id]={});
 const score=c=>{const a=ans(c);let ok=0,n=0;for(const k in a){n++;if(a[k]===0)ok++}return{ok,n}};
+const grade=p=>p>=90?["Výborně","Kapitolu ovládáš."]:p>=75?["Chvalitebně","Dobrá práce – projdi si chyby níže."]:p>=60?["Dobře","Základ máš, chyby si dohledej v metodice."]:p>=40?["Dostatečně","Kapitolu si ještě jednou přečti a zkus to znovu."]:["Nedostatečně","Vrať se k metodice a test zopakuj."];
 let cur=C.find(c=>c.id===location.hash.slice(1))||C[0];
 
 const chips=document.getElementById("chips"),app=document.getElementById("app");
 function drawChips(){
-  chips.innerHTML=C.map(c=>{const s=score(c),d=s.n===c.q.length;return `<button class="chip" data-id="${c.id}" aria-pressed="${c===cur}"><b>${c.t.split(" ")[0]}</b>${c.t.replace(/^\S+\s?/,"").replace(/^– /,"")||""}<span class="s${d?" done":""}">${s.n?s.ok+"/"+c.q.length:c.q.length}</span></button>`}).join("");
+  chips.innerHTML=C.map(c=>{const s=score(c),d=fin[c.id];return `<button class="chip" data-id="${c.id}" aria-pressed="${c===cur}"><b>${c.t.split(" ")[0]}</b>${c.t.replace(/^\S+\s?/,"").replace(/^– /,"")||""}<span class="s${d?" done":""}">${d?s.ok+"/"+c.q.length:s.n?s.n+"/"+c.q.length+" …":c.q.length}</span></button>`}).join("");
+}
+function result(){
+  const a=ans(cur),s=score(cur),tot=cur.q.length,idx=C.indexOf(cur),pct=Math.round(s.ok/tot*100),g=grade(pct);
+  const bad=s.n-s.ok,skip=tot-s.n;
+  const miss=cur.q.map((q,i)=>({q,i,p:a[i]})).filter(x=>x.p!==0);
+  return `<div class="res" id="res"><div class="rtop"><div><div class="k2">Hodnocení testu</div><div class="big">${s.ok}/${tot}</div><p class="gr">${pct} % · <b>${g[0]}</b></p><p>${g[1]}</p></div>
+  <div class="cnt"><div><b>${s.ok}</b>správně</div><div><b>${bad}</b>špatně</div><div><b>${skip}</b>bez odpovědi</div></div></div>
+  <div class="rbar"><i class="o" style="width:${s.ok/tot*100}%"></i><i class="x" style="width:${bad/tot*100}%"></i></div>
+  ${miss.length?`<h3>Co si zopakovat</h3><ol class="miss">${miss.map(x=>{const [sec,pg]=(S[cur.id][x.i]||"|").split("|");return `<li><b>${x.i+1}. ${x.q[0]}</b><span>${x.p===undefined?"Bez odpovědi":"Tvoje odpověď: "+x.q[1][x.p]}</span><span class="r">Správně: ${x.q[1][0]}</span><span class="w">${H[cur.id]} → ${sec} · str. ${pg}</span></li>`}).join("")}</ol>`:`<p>Všechny odpovědi jsou správně.</p>`}
+  <div class="tools" style="margin:18px 0 0"><button class="btn ghost" data-a="reset">Zkusit znovu</button>${idx<C.length-1?`<button class="btn" data-a="next">Další kapitola →</button>`:""}</div></div>`;
 }
 function draw(){
-  const a=ans(cur),s=score(cur),tot=cur.q.length,idx=C.indexOf(cur);
+  const a=ans(cur),s=score(cur),tot=cur.q.length,idx=C.indexOf(cur),F=!!fin[cur.id];
   app.innerHTML=`<div class="head"><div><div class="k">Kapitola ${idx+1} z ${C.length} · ${tot} otázek</div><h2>${cur.t}</h2></div>
-  <div class="meter"><div class="bar"><i style="width:${s.n/tot*100}%"></i></div><small>Zodpovězeno ${s.n}/${tot} · správně ${s.ok}</small></div></div>
-  <div class="tools"><button class="btn" data-a="reset">Začít znovu</button><button class="btn" data-a="mix">Zamíchat odpovědi</button></div>
-  ${cur.q.map((q,i)=>{const pick=a[i],done=pick!==undefined;return `<section class="q"><h3><span>${i+1}.</span>${q[0]}</h3><div class="opts">${ord(cur,i).map((o,j)=>{let cl="";if(done){if(o===0)cl="ok";else if(o===pick)cl="bad"}return `<button class="opt ${cl}" data-q="${i}" data-o="${o}" ${done?"disabled":""}><span class="l">${L[j]}</span><span>${q[1][o]}</span></button>`}).join("")}</div>${done?`<div class="ex"><b>${pick===0?"Správně.":"Špatně – správně je: "+q[1][0]+"."}</b> ${q[2]}</div>${where(cur,i)}`:""}</section>`}).join("")}
-  ${s.n===tot?`<div class="res"><div><div class="big">${s.ok}/${tot}</div><p>${s.ok===tot?"Bez chyby, výborně.":s.ok/tot>=.75?"Dobrá práce – projdi si chybné odpovědi.":"Tuhle kapitolu si ještě zopakuj."}</p></div><div class="tools" style="margin:0"><button class="btn ghost" data-a="reset">Zkusit znovu</button>${idx<C.length-1?`<button class="btn" data-a="next">Další kapitola →</button>`:""}</div></div>`:""}`;
+  <div class="meter"><div class="bar"><i style="width:${s.n/tot*100}%"></i></div><small>Zodpovězeno ${s.n}/${tot}${F?" · správně "+s.ok:""}</small></div></div>
+  <div class="tools"><button class="btn" data-a="reset">Začít znovu</button>${F?`<button class="btn" data-a="jump">Zobrazit hodnocení ↓</button>`:`<button class="btn" data-a="mix">Zamíchat odpovědi</button>`}</div>
+  ${cur.q.map((q,i)=>{const pick=a[i],done=pick!==undefined,show=done||F;return `<section class="q"><h3><span>${i+1}.</span>${q[0]}</h3><div class="opts">${ord(cur,i).map((o,j)=>{let cl="";if(show){if(o===0)cl=done?"ok":"ok skip";else if(o===pick)cl="bad"}return `<button class="opt ${cl}" data-q="${i}" data-o="${o}" ${show?"disabled":""}><span class="l">${L[j]}</span><span>${q[1][o]}</span></button>`}).join("")}</div>${show?`<div class="ex"><b>${!done?"Bez odpovědi – správně je: "+q[1][0]+".":pick===0?"Správně.":"Špatně – správně je: "+q[1][0]+"."}</b> ${q[2]}</div>${where(cur,i)}`:""}</section>`}).join("")}
+  ${F?result():`<div class="fin"><div><b>${s.n===tot?"Máš zodpovězeno všechno.":"Zodpovězeno "+s.n+" z "+tot+"."}</b><span>${s.n===tot?"Klikni na Hotovo a uvidíš hodnocení.":"Nezodpovězené otázky se po kliknutí počítají jako chybné."}</span></div><button class="btn pri" data-a="finish">Hotovo – vyhodnotit</button></div>`}`;
   drawChips();
 }
 function go(c){cur=c;history.replaceState(null,"","#"+c.id);draw();window.scrollTo({top:0,behavior:"smooth"})}
+const toRes=()=>{const r=document.getElementById("res");if(r)r.scrollIntoView({behavior:"smooth",block:"start"})};
 chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)go(C.find(c=>c.id===b.dataset.id))});
 app.addEventListener("click",e=>{
   const o=e.target.closest(".opt");
   if(o&&!o.disabled){ans(cur)[o.dataset.q]=+o.dataset.o;save();const y=window.scrollY;draw();window.scrollTo(0,y);return}
   const b=e.target.closest("[data-a]");if(!b)return;
   const act=b.dataset.a;
-  if(act==="reset"){st[cur.id]={};save();cur.q.forEach((_,i)=>delete order[cur.id+i]);go(cur)}
+  if(act==="finish"){fin[cur.id]=true;save();draw();toRes()}
+  if(act==="jump")toRes();
+  if(act==="reset"){st[cur.id]={};delete fin[cur.id];save();cur.q.forEach((_,i)=>delete order[cur.id+i]);go(cur)}
   if(act==="mix"){cur.q.forEach((_,i)=>delete order[cur.id+i]);draw()}
   if(act==="next")go(C[C.indexOf(cur)+1]);
 });

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testy – metodika lyžování</title>
+<meta name="claude:search" content="Interaktivní testy s výběrem odpovědi ke každé kapitole metodiky zjazdového lyžování pro instruktory 1. stupně. Uživatel vybírá kapitolu, odpovídá na otázky, hned vidí správnou odpověď s vysvětlením a skóre. Vzhled sněhové bílé s tmavě petrolejovým pásem a korálovým akcentem, jako zkušební kartička lyžařské školy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: věcný, sportovní, přehledný – zkušební kartička lyžařské školy
+   IDEA: kapitoly metodiky jako vlajky slalomové trati, každá s vlastním skóre
+   PICTURE: samotný test – otázky a odpovědi hned pod titulkem
+   COLOUR and TYPE: sníh #f6f9fb, petrolej #003a4a, korál #ff6b6b; Outfit + Inter
+   LAYOUT: tmavý pás s titulkem a řadou kapitol, pod ním jeden sloupec otázek */
+:root{color-scheme:light dark;--bg:light-dark(#f6f9fb,#0b1a20);--card:light-dark(#fff,#12262e);--ink:light-dark(#0e2229,#e8f1f4);--mute:light-dark(#5a6d74,#93a9b1);--line:light-dark(#dfe7eb,#22404a);--band:#003a4a;--acc:#ff6b6b;--ok:light-dark(#16794a,#5fd59a);--okbg:light-dark(#e6f5ed,#123a28);--bad:light-dark(#c2363a,#ff8c8c);--badbg:light-dark(#fdeced,#3d1b1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;padding:clamp(24px,4vw,44px) max(5vw,16px) 0;position:relative;overflow:hidden}
+.top svg.mt{position:absolute;right:0;bottom:0;width:min(560px,70%);height:auto;opacity:.18;pointer-events:none}
+.wrap{max-width:1000px;margin:0 auto;position:relative}
+.top h1{font-size:clamp(30px,5vw,46px);font-weight:800}
+.top p{margin:8px 0 0;color:#b9d4dc;max-width:60ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:22px 0 24px}
+.chip{border:1px solid #2b6273;background:#0a4b5d;color:#e4f1f5;border-radius:999px;padding:8px 14px;min-height:44px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
+.chip b{font-family:Outfit;font-weight:700;color:#fff}
+.chip .s{font-size:12px;background:#003a4a;border-radius:999px;padding:1px 8px;color:#b9d4dc}
+.chip .s.done{background:var(--acc);color:#2a0b0b}
+.chip[aria-pressed=true]{background:#fff;color:#003a4a;border-color:#fff}
+.chip[aria-pressed=true] b{color:#003a4a}
+</style>
+<header class="top">
+  <svg class="mt" viewBox="0 0 560 220" aria-hidden="true"><path d="M0 220 L150 70 L210 120 L300 20 L400 130 L450 95 L560 200 L560 220Z" fill="#fff"/><path d="M300 20 L330 55 L310 50 L290 62 L275 46Z" fill="#003a4a" opacity=".5"/></svg>
+  <div class="wrap">
+    <h1>Testy z metodiky zjazdového lyžování</h1>
+    <p>Inštruktor alpských disciplín, 1. stupeň. Vyber kapitolu, odpovídej a hned uvidíš, jestli máš pravdu a proč.</p>
+    <nav class="chips" id="chips" aria-label="Kapitoly"></nav>
+  </div>
+</header>
+
+<style>
+main{padding:clamp(22px,4vw,44px) max(5vw,16px) 64px}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
+.head h2{font-size:clamp(24px,3.4vw,34px);font-weight:700}
+.head .k{color:var(--mute);font-size:14px;margin-bottom:4px}
+.meter{flex:1 1 220px;max-width:320px}
+.meter .bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter .bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.meter small{display:block;color:var(--mute);font-size:13px;margin-top:6px;text-align:right}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600;font-size:15px}
+.btn.pri{background:var(--band);border-color:var(--band);color:#fff}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px clamp(16px,3vw,26px);margin-bottom:14px}
+.q h3{font-size:18px;font-weight:700;display:flex;gap:10px}
+.q h3 span{color:var(--acc);flex:none}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opt{text-align:left;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:11px 14px;min-height:44px;font-size:15.5px;line-height:1.4;display:flex;gap:10px}
+.opt .l{font-family:Outfit;font-weight:700;color:var(--mute);flex:none;width:1.2em}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.ok .l{color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.bad .l{color:var(--bad)}
+.ex{margin-top:12px;font-size:14.5px;color:var(--mute);border-left:3px solid var(--line);padding-left:12px}
+.ex b{color:var(--ink)}
+.res{background:var(--band);color:#fff;border-radius:16px;padding:24px clamp(18px,3vw,30px);margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.res .big{font-family:Outfit;font-weight:800;font-size:clamp(34px,6vw,52px);line-height:1}
+.res p{margin:4px 0 0;color:#b9d4dc}
+.res .btn{background:#fff;color:#003a4a;border-color:#fff}
+.res .btn.ghost{background:transparent;color:#fff;border-color:#4b8090}
+</style>
+<main><div class="wrap" id="app"></div></main>
+
+<script>
+{
+const C=[
+{id:"rozcviceni",t:"Rozcvičení",q:[
+["Jaký je hlavní cíl rozcvičení před každým blokem cvičení?",["Uvolní mysl, psychiku i tělo, připraví na přijetí nových informací a předchází zraněním","Hlavně zvýší rychlost jízdy na začátku lekce","Nahradí úvodní výklad techniky","Slouží jen k zahřátí rukou a prstů"],"Rozcvičení připravuje tělo i hlavu a do velké míry zabraňuje překážkám a zraněním."],
+["Jak se v metodice nazývá protahování, napínání a uvolňování?",["Dynamické rozhýbání","Statický strečink","Izometrické posilování","Kompenzační cvičení"],"Natahování, napínání a uvolňování = „dynamické rozhýbání“."],
+["Které cvičení patří do rozcvičení s lyžemi?",["Střídavé zvedání lyží","Kmitání a kroužení pažemi","Běhání a poskoky","Úklony trupem a hlavou"],"Ostatní možnosti jsou ze skupiny cvičení bez lyží."],
+["Co rozcvička dělá s krví a svaly?",["Snižuje viskozitu krve a zlepšuje svalový metabolismus","Zvyšuje viskozitu krve","Snižuje tepovou frekvenci","Snižuje teplotu a tonus svalů"],"Rozcvička zvyšuje tep, teplotu a tonus svalů a snižuje viskozitu krve."],
+["Jak vedeme rozcvičení s dětmi?",["Hravou formou, třeba jízdou za instruktorem s napodobováním jeho pohybů","Vždy staticky bez lyží","U dětí ho vynecháváme","Stejně intenzivně jako u dospělých"],"S dětmi rozcvičujeme hravě; intenzitu jim přizpůsobujeme."],
+["Proč u dětí přizpůsobujeme intenzitu rozcvičení?",["Těžké lyžáky, měkký sníh, nadmořská výška a chlad je zatěžují víc","Děti se nesmí zapotit","Děti mají kratší lyže","Rozcvičení dětí trvá vždy max. 2 minuty"],"Přesně tyhle faktory děti zatěžují víc než dospělé."],
+["Jak zvyšujeme náročnost rozcvičení s rostoucí dovedností?",["Klouzavou chůzí, hravou formou a formou štafet","Delším statickým protahováním","Jízdou bez hůlek ve velké rychlosti","Přesunem na černou sjezdovku"],"Náročnost roste přes klouzavou chůzi, hry a štafety."]]},
+{id:"uvod",t:"1. Úvod – zvykání na výstroj",q:[
+["Jaký je cíl první kapitoly?",["Zvyknout si na výstroj s omezeným rozsahem pohybu","Naučit se zastavit v pluhu","Zvládnout sjezd po spádnici","Naučit se jezdit na vleku"],"Lyžařská výstroj omezuje pohyb – na to si klient musí zvyknout."],
+["Na jakém terénu probíhá úvod?",["Na rovině","Na mírném svahu s dojezdem","Na středně strmém svahu","Na cvičné louce s vlekem"],"Úvodní cvičení se dělají na rovině."],
+["Na co klademe důraz při kontrole výstroje?",["Na správné zapnutí lyžáků","Na barvu reflexní vesty","Na délku hůlek","Na značku lyží"],"Kontrolujeme výstroj s důrazem na správné zapnutí lyžáků."],
+["Co je cvičení „motýlek“?",["Otáčení celého chodidla centrálně ve sněhu (bez lyží)","Obrat přívratem na lyžích","Skok znožmo přes hůlku","Pluh jednou lyží"],"Motýlek = otáčení chodidel ve sněhu centrálně celým chodidlem."],
+["Jakými způsoby děláme obraty na místě?",["Odvratem (malé kroky) a přívratem","Skokem a odšlapáváním","Jen přívratem","Jen s pomocí druhé osoby"],"Obraty na místě: odvratem (malé kroky) a přívratem."],
+["Co je „koloběžka“?",["Pohyb na jedné lyži s odrážením druhou nohou","Soupažný odpich hůlkami","Klouzavé kroky oběma lyžemi","Jízda za instruktorem ve stopě"],"Koloběžka se dělá na jedné lyži (otáčení lyže, rozšiřování stopy, kruh)."],
+["Jak správně vstáváme po pádu?",["Lyže paralelně pod tělem kolmo na spádnici, pokrčit klouby, přenést váhu nad lyže a vstát","Lyže ve směru spádnice, odrazit se hůlkami","Lyže do pluhu a vstát přes špičky","Nejdřív vždy odepnout obě lyže"],"Lyže jsou paralelně pod tělem kolmo na spádnici."],
+["Kdy se v lekci věnujeme pádům?",["Až když tato situace nastane","Vždy jako první cvičení","Na konci každé lekce","Vůbec, je to nebezpečné"],"Pádům se věnujeme až ve chvíli, kdy k pádu dojde."],
+["Proč je potřeba cvičení v této části opakovat?",["Klienti lyžařské školy mají různé schopnosti","Kvůli rozcvičení","Protože se rychle zapomínají","Kvůli kontrole výstroje"],"Různé schopnosti klientů vyžadují opakování."]]},
+{id:"spadnice",t:"2. Sjezd po spádnici",q:[
+["Jaký je cíl sjezdu po spádnici?",["Nácvik skluzu v základním postoji, zdokonalení rovnovážného postavení","Naučit se brzdit","Naučit se měnit směr","Zvládnout traverz"],"Cíl: skluz v základním postoji."],
+["Jaký terén volíme?",["Krátký mírný svah s rovným a bezpečným startem a dojezdem do roviny nebo proti svahu","Dlouhý mírný svah","Středně strmý široký svah","Rovina"],"Důležitý je bezpečný dojezd do roviny nebo protisvahu."],
+["Jak daleko od sebe jsou lyže v základním postoji?",["Na šířku pánve","Na šířku ramen","Těsně u sebe","Co nejšíř"],"Lyže vedeme paralelně na šířku pánve."],
+["S čím je rovnoběžná osa trupu?",["S osou předkolení","Se svahem","S hůlkami","Se spádnicí"],"Trup je mírně v předklonu, rovnoběžně s osou předkolení."],
+["Kam směřují hůlky?",["Dozadu šikmo dolů","Dopředu před špičky","Svisle dolů vedle bot","Do stran ve výšce ramen"],"Hůlky směřují dozadu šikmo dolů a pomáhají s rovnováhou."],
+["Jakými způsoby nacvičujeme výstupy?",["Bokem a odvratem","Přívratem a skokem","Jen bokem","Soupažným odpichem"],"Výstupy: bokem / odvratem."],
+["Co znamená cvičení „ruce jako letadlo“?",["Náklony trupu do stran se současným dotykem kolen na boku","Rozpažení během podřepu","Poskoky znožmo","Zvedání patek lyží"],"Náklony trupu do stran s dotykem kolen."],
+["Kdy můžeme použít dopravní pás nebo dětský vlek?",["Po zvládnutí sjezdu s bezpečným dojezdem","Až po zvládnutí pluhového oblouku","Hned v úvodu","Až po zastavení v pluhu"],"Dopravní pás a dětský vlek už po zvládnutí sjezdu s bezpečným dojezdem."],
+["Co doporučují tipy ke krokům?",["Je snazší dělat víc malých kroků než málo velkých","Co nejméně kroků, ale velkých","Kroky vždy jen s hůlkami","Kroky jen na rovině"],"Víc malých kroků je jednodušších."]]},
+{id:"pluh",t:"3. Sjezd v pluhu",q:[
+["Jaký je cíl sjezdu v pluhu?",["Brzdění v pluhovém postoji, kontrola rychlosti a zastavení","Změna směru jízdy","Nácvik skluzu","Přechod k paralelnímu lyžování"],"Pluh = oboustranný přívrat, kontrola rychlosti a zastavení."],
+["Jak vypadá postavení lyží v pluhu?",["Na vnitřních hranách, špičky u sebe, paty od sebe","Na vnějších hranách, paty u sebe","Paralelně na horních hranách","Na plochách, špičky od sebe"],"Pluh: vnitřní hrany, špičky k sobě, paty od sebe."],
+["Jak je rozloženo zatížení v pluhu?",["50/50","70/30 na vnější lyži","Víc na paty","Víc na dolní lyži"],"Zatížení je rovnoměrné 50/50."],
+["Jakými způsoby nacvičujeme pluh na místě?",["Přestoupením, skokem, vysunutím","Odšlapáváním a rotací","Jen skokem","Koloběžkou"],"Pluh na místě: přestoupením / skokem / vysunutím."],
+["Čím kontrolujeme rychlost v pluhu?",["Velikostí pluhu a mírou hranění","Polohou hůlek","Hloubkou podřepu","Náklonem hlavy"],"Velikost pluhu + míra hranění = rychlost."],
+["Co usnadní tvorbu tlaku a vysunutí lyží?",["Pohyb těžiště nahoru a následné snížení","Záklon","Pevné držení hůlek","Natočení ramen"],"Pohyb těžiště nahoru a pak dolů usnadní tlak."],
+["Kdy můžeme začít jezdit na talířovém či kotvovém vleku a sedačce?",["Když klienti umí bezpečně zastavit v pluhu","Po prvním sjezdu po spádnici","Až po paralelním oblouku","Hned po úvodu"],"Bezpečné zastavení v pluhu je podmínkou (kap. 9.1)."],
+["Které cvičení je zdokonalovací?",["Držet hůlku oběma rukama vodorovně před tělem","Pluh v dojezdu","Zastavení v pluhu na signál","Pluh během celé jízdy"],"Ostatní jsou základní cvičení řady."]]},
+{id:"pluhovy-oblouk",t:"4. Pluhový oblouk",q:[
+["Jaký je cíl pluhového oblouku?",["Navazovaný pluhový oblouk, změna směru, kontrola rychlosti, bezpečné využívání mírných sjezdovek","Brzdění do zastavení","Aktivní přehranění jednou lyží","Jízda v paralelním postavení"],"Cílem je navazovaný oblouk a bezpečná jízda na mírných sjezdovkách."],
+["Jaký terén je vhodný?",["Mírný delší svah","Krátký mírný svah","Středně strmý svah","Rovina"],"Terén: mírný delší svah."],
+["Co je „pedálování“?",["Přenos zatížení ze spodní na vnější lyži pohybem těla dopředu a mírně nahoru","Střídavé zvedání patek lyží","Odšlapování do strany","Zapichování hůlek"],"Pedálování = přenos zatížení ze spodní na vnější lyži."],
+["Jaké je zatížení v neutrální pozici ve spádnici?",["50:50","Víc na vnitřní lyži","Víc na vnější lyži","Na patách"],"Ve spádnici jsme v neutrální pozici 50:50."],
+["Co dělá klient typu „puller“ v J oblouku?",["Odlehčí vnitřní lyži (zvedne palec vnitřní nohy) a rotuje vnější chodidlo","Tlačí na zahraněnou vnější lyži","Zapichuje hůlku","Přehraní obě lyže"],"Puller odlehčuje vnitřní lyži; pusher tlačí na vnější."],
+["Co dělá klient typu „pusher“?",["Tvoří tlak na zahraněnou vnější lyži a rotuje vnější chodidlo","Zvedá palec vnitřní nohy","Předsouvá vnitřní lyži","Poskakuje"],"Pusher zatěžuje vnější lyži."],
+["Co je „javelin oblouk“?",["Překřížení špičky horní lyže přes dolní ve výjezdové fázi oblouku","Oblouk s hůlkou drženou jako oštěp","Oblouk jen na jedné lyži","Oblouk s poskokem"],"Javelin = překřížení špičky horní lyže přes dolní."],
+["Jak dokončujeme pluhový oblouk?",["Postupným snižováním těžiště","Zvednutím těžiště","Zapíchnutím hůlky","Zmenšením pluhu"],"Oblouk dokončujeme postupným snižováním těžiště."],
+["Odkud začíná každé cvičení?",["Z neutrální pozice po přechodu spádnice","Ze zastavení","Z traverzu","Z přívratu"],"Tip kapitoly: vždy z neutrální pozice po přechodu spádnice."],
+["Jaké je pořadí cvičení?",["J oblouk → girlanda → jeden a půl oblouku → navazované → variace","Girlanda → J oblouk → navazované → variace","Navazované → J oblouk → girlanda","J oblouk → navazované → girlanda"],"Řada jde od J oblouku k variacím rytmu, rychlosti a terénu."]]},
+{id:"traverz",t:"5. Traverz sesouváním",q:[
+["Jaký je cíl traverzu sesouváním?",["Jízda šikmo svahem v paralelním postavení sesouváním a nácvik základního sjezdového postoje","Brzdění v pluhu","Změna směru jízdy","Nácvik zapichování hůlek"],"Sesouvání učí základní sjezdový postoj."],
+["Jaký terén volíme?",["Středně strmý svah","Mírný delší svah","Rovina","Krátký mírný svah"],"Sesouvání se dělá na středně strmém svahu."],
+["Která lyže je v základním sjezdovém postoji víc zatížená?",["Dolní","Horní","Obě stejně","Vnitřní"],"Dolní lyže je víc zatížená."],
+["Která lyže je mírně předsunutá?",["Horní","Dolní","Žádná","Ta s dominantní nohou"],"Horní lyže je mírně předsunutá."],
+["Na kterých hranách vedeme traverz sesouváním?",["Na horních hranách","Na dolních hranách","Na vnitřních hranách v pluhu","Na plochách lyží"],"Traverz sesouváním vedeme na horních hranách."],
+["Jak je postavený trup?",["Mírně předkloněný a mírně natočený do spádnice","Vzpřímený a čelem ke svahu","V záklonu","Natočený proti spádnici"],"Trup je mírně předkloněný a natočený do spádnice."],
+["Z jakého postavení začínáme sesouvání?",["Z nájezdu šikmo svahem ve zvýšeném přívratném postavení","Ze zastavení napříč svahem","Ze sjezdu po spádnici","Z obráceného pluhu"],"Začínáme ze zvýšeného přívratného postavení."],
+["Jak sesouvání ukončíme?",["Zvýšením míry zahranění (přiklonění kolen ke svahu)","Zapíchnutím hůlky","Zvednutím těžiště","Odšlápnutím"],"Ukončíme zvýšeným zahraněním."],
+["Co znamená zdokonalovací cvičení „pozerať z balkóna“?",["Obě ruce v bok, horní část těla navážeme do směru sesouvání","Dívat se jen na špičky lyží","Ruce zkřížit na prsou","Táhnout obě hůlky po sněhu"],"Ruce v bok a trup navážeme do směru sesouvání."],
+["K čemu slouží upevnění hůlek k sobě na úrovni kyčlí?",["Kontrolujeme osu pánve","Brzdíme sesouvání","Trénujeme zapichování","Udržujeme rozestup lyží"],"Kontrolujeme si osu pánve."]]},
+{id:"privratny",t:"6. Přívratný oblouk",q:[
+["Jaký je cíl přívratného oblouku?",["Aktivní přehranění jednou lyží, dokončení v paralelním postavení, přechod k paralelnímu lyžování","Brzdění do zastavení","Jízda šikmo svahem","Nácvik zapichování hůlek"],"Přívratný oblouk je most k paralelnímu lyžování."],
+["Jaký terén je vhodný?",["Mírný až středně strmý svah","Rovina","Krátký mírný svah","Strmý svah"],"Terén: mírný až středně strmý."],
+["Kterou lyži přivracíme a přehraňujeme?",["Horní","Dolní","Obě současně","Vnitřní v závěru oblouku"],"Pohybem dopředu a nahoru přehraníme a přivrátíme horní lyži."],
+["Co se děje ve spádnici?",["Dokončení vertikálního pohybu a pasivní natočení v neutrální pozici 50:50","Prudké zatížení dolní lyže","Zapíchnutí hůlky","Přísun vnitřní lyže"],"Ve spádnici je neutrální pozice 50:50."],
+["Kdy přisouváme vnitřní lyži k vnější?",["Po spádnici, při pokrčení kloubů vnější nohy – plynule do základního sjezdového postoje","Ještě před spádnicí","Až po zastavení","Vůbec – oblouk končí v pluhu"],"Plynule přisuneme vnitřní lyži a zaujmeme základní sjezdový postoj."],
+["Jak oblouk dokončujeme?",["Snižováním těžiště a zesouvavě mírně ke svahu","Zvednutím těžiště","Zastavením v pluhu","Odšlapováním"],"Oblouk dokončujeme zesouvavě ke svahu se snižováním těžiště."],
+["Kolik fází oblouku počítáme v cvičení „ruce v bok“?",["3","2","4","5"],"Rátáme si takty tří fází oblouku."],
+["K čemu slouží cvičení „vnitřní ruka v bok, vnější ukazuje do směru jízdy“?",["Uvědomit si správné postavení těla v oblouku navzdory sklonu k rotaci","Zlepšit zapichování hůlek","Zrychlit jízdu","Trénovat pluh"],"Cvičení potlačuje tendenci rotovat tělem."]]},
+{id:"hulky",t:"7. Používání hůlek",q:[
+["K čemu pomáhá používání hůlek?",["Udržovat rovnováhu, rytmus a odlehčit lyže","Hlavně brzdit","Zvýšit rychlost","Ovládat hranění"],"Hůlky pomáhají s rovnováhou, rytmem a odlehčením lyží."],
+["Na jakém terénu nacvičujeme hůlky?",["Středně strmý svah","Rovina","Mírný delší svah","Krátký mírný svah"],"Terén: středně strmý svah."],
+["Odkud vychází pohyb hůlky?",["Ze zápěstí","Z ramene","Z lokte","Z trupu"],"Pohyb hůlky vychází ze zápěstí."],
+["Jaký pohyb těžiště doprovází pohyb hůlky?",["Mírně nahoru a dopředu","Dolů a dozadu","Do strany ke svahu","Žádný"],"Současně jde těžiště mírně nahoru a dopředu."],
+["Kam zapichujeme hůlku?",["Blízko špičky dolní lyže","Vedle paty horní lyže","Mezi lyže","Daleko před tělo do spádnice"],"Píchnutí směřujeme blízko špičky dolní lyže."],
+["Kterou hůlku pícháme při traverzu šikmo svahem?",["Dolní","Horní","Obě současně","Střídavě"],"V traverzu nacvičujeme píchání dolní hůlky."],
+["Na čem závisí správné načasování (timing) zapíchnutí?",["Na rychlosti a velikosti oblouku","Na délce hůlek","Na sněhových podmínkách","Na výšce lyžaře"],"Timing se mění podle rychlosti a velikosti oblouku."],
+["Do kterých oblouků zapichování nejdřív přidáme?",["Do přívratných oblouků","Do pluhových oblouků","Do oblouků na switch","Do carvingových oblouků"],"Zapichování přidáváme do přívratných oblouků."]]},
+{id:"paralelni",t:"8. Paralelní oblouk – dlouhý poloměr",q:[
+["Jaký je cíl paralelního oblouku?",["Současné přehranění, natočení a vedení lyží v paralelním postavení","Aktivní přehranění jednou lyží","Brzdění v pluhu","Sesouvání šikmo svahem"],"Paralelní oblouk = obě lyže současně."],
+["Jaký terén je předepsaný?",["Středně strmý svah (začít lze i na mírnějším)","Pouze mírný svah","Rovina","Strmý svah"],"Středně strmý; tip říká, že lze začít i na mírnějším."],
+["Kdy dochází k zapíchnutí hůlky?",["Při dokončení vertikálního pohybu, s následným otáčením chodidel do spádnice","Na konci oblouku po zastavení","Ve spádnici","Hůlky se v paralelním oblouku nepoužívají"],"Zapíchnutí přichází při dokončení vertikálního pohybu."],
+["Kdy přehraníme obě lyže?",["Před spádnicí","Ve spádnici","Po spádnici","Až v závěru oblouku"],"K přehranění obou lyží dochází před spádnicí."],
+["Přes co iniciujeme nový oblouk?",["Přes palec vnějšího chodidla","Přes patu vnitřní nohy","Rotací ramen","Odrazem od hůlky"],"Iniciace nového oblouku přes palec vnějšího chodidla."],
+["Které cvičení je v řadě první?",["Opakování přívratného oblouku se zapicháváním hůlek (zmenšujeme přívrat)","J oblouk","Paralelní girlandy","Navazované oblouky"],"Řada začíná od přívratného oblouku se zmenšujícím se přívratem."],
+["Proč držíme hůlku vodorovně před tělem?",["Hůlky jsou neustále paralelní se špičkami lyží","Kvůli brzdění","Kvůli zapichování","Pro lepší výhled"],"Kontroluje se paralelnost se špičkami lyží."],
+["Které cvičení patří mezi zdokonalovací?",["Jízda v rozepnutých lyžácích nebo v úzké stopě","Jeden a půl oblouku","J oblouk","Paralelní girlandy"],"Rozepnuté lyžáky a úzká stopa jsou zdokonalovací cvičení."]]},
+{id:"vleky",t:"9.1 Vleky a lanovky",q:[
+["Kdy smí klient na dopravní pás a dětský vlek?",["Po zvládnutí sjezdu po spádnici s bezpečným dojezdem (kap. 2)","Po zastavení v pluhu","Po pluhovém oblouku","Hned po úvodu"],"Pás a dětský vlek: po kapitole 2."],
+["Kdy smí na talířový/kotvový vlek a sedačku?",["Když umí bezpečně zastavit v pluhu (kap. 3)","Po sjezdu po spádnici","Po přívratném oblouku","Kdykoli s instruktorem"],"Talíř, kotva, sedačka: po kapitole 3."],
+["Jaká je základní zásada pro dopravní zařízení?",["Jede jen klient, který umí bezpečně nastoupit, vézt se a vystoupit – nebo s přímou pomocí instruktora","Jedou všichni naráz","Děti jezdí vždy samy","Klient jede jen s hůlkami"],"Bez zvládnutí nástupu a výstupu jen s přímou pomocí instruktora."],
+["Jak se jede na dětském (lanovém) vleku?",["Úchyt oběma rukama, lyže ve stopě, klient bez hůlek","S hůlkami v jedné ruce","V pluhu","V hlubokém podřepu"],"Klient je bez hůlek a drží se oběma rukama."],
+["Kde drží lyžař hůlky na kotvě?",["V jedné ruce – na kotvě ve vnější","Pod paží","Ve vnitřní ruce","V obou rukou"],"Na kotvě se hůlky drží ve vnější ruce."],
+["Kdo jede spolu na kotvě?",["Lyžaři podobné výšky","Dítě s instruktorem vždy","Kdokoli","Jen dospělí"],"Na kotvě jedou lyžaři podobné výšky."],
+["Jaké je pořadí instruktora na sedačkové lanovce?",["Nastupuje poslední s nejslabšími klienty","Nastupuje první","Jede sám uprostřed skupiny","Nejede, čeká dole"],"Instruktor jede poslední s nejslabšími."],
+["Kde je instruktor u pozemních vleků, když skupina nástup zvládá?",["Jede první a čeká nahoře u výstupu","Jede poslední","Zůstává dole","Jede uprostřed"],"Nahoře vidí každý výstup a zachytí problém. U úplných začátečníků zůstává dole."],
+["Co uděláme při pádu na vleku?",["Pustit talíř/kotvu, okamžitě uvolnit stopu, znovu nenastupovat v trase a čekat na okraji","Držet se a nechat se táhnout","Zkusit znovu nastoupit v trase","Zůstat ve stopě a čekat"],"Pustit, uvolnit stopu, nenastupovat v trase, čekat na instruktora."],
+["Kde jsou poutka hůlek při jízdě na vleku?",["Dole ze zápěstí","Na zápěstí","Kolem krku","Na lokti"],"Poutka hůlek jsou dole ze zápěstí, šály a šňůrky zastrčené."],
+["Co má vždy přednost?",["Pokyny obsluhy","Plán lekce","Pokyny rodičů","Pořadí ve frontě"],"Pokyny obsluhy mají vždy přednost."]]},
+{id:"switch",t:"9.2 Jízda na switch po spádnici",q:[
+["Jak vypadá postoj při jízdě vzad?",["Obrácený pluh: paty u sebe (nepřekřížené), špičky od sebe, vnitřní hrany, 50:50","Klasický pluh: špičky u sebe","Paralelní postoj na šířku pánve","Paty od sebe, špičky překřížené"],"Obrácený pluh – paty u sebe, špičky od sebe."],
+["Jaký terén volíme?",["Rovina → velmi mírný, široký a přehledný svah s bezpečným dojezdem mimo hlavní proud","Středně strmý svah","Úzká cesta","Svah u nástupu na vlek"],"Široký přehledný svah mimo hlavní proud lyžařů."],
+["Kam se instruktor dívá?",["Přes rameno střídavě na klienta a do směru jízdy","Jen na klienta","Jen dozadu přes jedno rameno","Na své lyže"],"Pohled střídavě na klienta a do směru jízdy."],
+["Jak brzdíme v obráceném pluhu?",["Zvětšením pluhu a mírou hranění","Záklonem","Hůlkami","Zmenšením pluhu"],"Zvětšením pluhu a hraněním brzdíme, zmenšením zrychlujeme."],
+["Jaké postavení má podle FIS č. 3 ten, kdo jede vzad?",["Je „lyžařem přicházejícím zezadu“ vůči lyžařům pod sebou a nese odpovědnost za srážku","Má vždy přednost","Je chráněn jako začátečník","Nemá žádnou odpovědnost"],"Pohled přes rameno proto není volitelný."],
+["Jak bezpečně vedeme dítě při jízdě vzad?",["Za vodorovně držené hůlky","Mezi nohama","Za ruku","Za bundu"],"Dítě nedržíme mezi nohama – bezpečnější je vedení za hůlky."],
+["Která je jedna z nejčastějších chyb?",["Překřížení patek lyží, sezení v záklonu, strnulý postoj","Příliš častý pohled přes rameno","Jízda po spádnici","Pomalá jízda"],"Dále: pohled jen na klienta a nevhodný odstup."],
+["Jak vypadá cvičení „Zrcadlo“ v páru?",["A jede v pluhu dopředu, B vzad před ním ve vzdálenosti 2–3 m","B táhne A za hůlky","A ukazuje prsty, B je hlásí","Oba jedou vzad vedle sebe"],"Zrcadlo: odstup 2–3 m, pak výměna rolí."],
+["Kde jízdu vzad nepoužíváme?",["Na zúžených a nepřehledných místech, u vleků a na přeplněné trati","Na širokém mírném svahu","Na cvičné louce","Na rovině"],"Před každým rozjezdem se rozhlížíme nahoru i dolů."]]},
+{id:"switch-oblouk",t:"9.3 Pluhový oblouk na switch",q:[
+["Co je předpokladem pluhového oblouku na switch?",["Zvládnutá jízda vzad v obráceném pluhu (kap. 9.2)","Zvládnutý paralelní oblouk","Zvládnutý traverz","Jízda na kotvě"],"Nejdřív musí instruktor zvládat jízdu vzad v obráceném pluhu."],
+["Zatížím pravou lyži. Kam se stočí jízda (z pohledu lyžaře)?",["Doleva","Doprava","Rovně","Zastaví"],"Jízda se stáčí na opačnou stranu, než je zatížená lyže."],
+["Kam vede pohled v oblouku?",["Přes vnější rameno na stranu, kam oblouk směřuje","Přes vnitřní rameno","Jen na klienta","Dolů na lyže"],"Pohled přes opačné vnitřní rameno je chyba."],
+["Čím instruktor určuje rychlost a rytmus dvojice?",["Velikostí pluhu a délkou oblouku","Hůlkami","Hlasovými povely","Náklonem trupu"],"Velikost pluhu + délka oblouku."],
+["Co uděláme při ztrátě kontroly nad rychlostí?",["Oblouk nedokončujeme – zvětšíme pluh a zastavíme","Oblouk zrychlíme","Otočíme se dopředu","Zmenšíme pluh"],"Bezpečnost: zvětšit pluh a zastavit."],
+["Proč je chybou zmenšení pluhu v oblouku?",["Jízda se zrychlí a instruktor ztrácí kontrolu","Oblouk je příliš pomalý","Klient nevidí instruktora","Instruktor se překříží"],"Zmenšení pluhu = zrychlení a ztráta kontroly."],
+["Jak naváděme děti do cca 8 let?",["Místo doleva/doprava použijeme orientační body a směr ukážeme rukou","Používáme jen slova doleva/doprava","Vedeme je za bundu","Necháváme je jezdit samostatně"],"Malé děti často nerozlišují levou a pravou stranu."],
+["Kdy kontrolujeme prostor?",["Před každým obloukem, nejen před rozjezdem","Jen před rozjezdem","Jen po zastavení","Jen na konci jízdy"],"Při obloucích přecházíme celou šíři trati."],
+["Na které straně začínáme?",["Na té, která jde lépe; slabší stranu pak vědomě doladíme","Vždy vlevo","Vždy na slabší straně","Na straně vleku"],"Začínáme na lepší straně."]]},
+{id:"bezpecnost",t:"9.4 Bezpečnost na svahu",q:[
+["Do kolika let je přilba povinná (od 1. 1. 2026)?",["Do 18 let","Do 15 let","Do 12 let","Do 10 let"],"Přilba je povinná do 18 let, dospělým ji důrazně doporučujeme."],
+["Pro koho jsou povinné reflexní prvky při organizované výuce?",["Pro děti do 15 let","Pro všechny klienty","Pro děti do 10 let","Jen pro instruktory"],"Reflexní prvky: povinné pro děti do 15 let."],
+["Jaké je číslo Horské záchranné služby (HZS) na Slovensku?",["153","155","158","150"],"HZS 153, případně 112 nebo aplikace HZS."],
+["O čem je pravidlo FIS č. 3?",["Volba jízdní dráhy – kdo přichází zezadu, nesmí ohrozit lyžaře před sebou","Ohleduplnost","Předjíždění","Zastavení"],"FIS 3 = volba jízdní dráhy."],
+["Co říká pravidlo FIS č. 6 (zastavení)?",["Nezastavovat na zúžených a nepřehledných místech; po pádu co nejdřív uvolnit místo","Zastavovat jen uprostřed trati","Zastavit vždy pod terénním zlomem","Zastavit vždy u vleku"],"FIS 6 = zastavení."],
+["Kudy se chodí pěšky nahoru a dolů (FIS č. 7)?",["Jen po okraji trati","Středem trati","Po stopě vleku","Kdekoli"],"Výstup a sestup pěšky jen po okraji trati."],
+["Co je první krok postupu při úrazu?",["Zastavit skupinu na bezpečném místě mimo trať a svěřit ji jiné dospělé osobě nebo instruktorovi","Volat HZS","Zapíchnout zkřížené lyže","Zapsat čas"],"Skupinu nikdy nenecháváme bez dozoru."],
+["Jak zabezpečíme místo nehody?",["Nad místem zapíchneme zkřížené lyže nebo postavíme člověka, který upozorní lyžaře","Lyže položíme pod místo nehody","Zraněného přesuneme na kraj","Zavoláme provozovatele"],"Zkřížené lyže nad místem nehody."],
+["Jak postupujeme ve větru a mrazu?",["Skupina stojí zády k větru, výklady zkracujeme, víc se hýbeme, u dětí kontrolujeme líce, nos a prsty","Lekci vždy rušíme","Prodlužujeme výklady v závětří","Skupina stojí čelem k větru"],"Zády k větru a kratší výklady."],
+["Co uděláme v mlze nebo při špatné viditelnosti?",["Přesuneme se do ohraničeného přehledného terénu, zmenšíme odstupy a častěji počítáme skupinu","Zrychlíme jízdu","Zvětšíme odstupy","Jedeme na neznámou trať"],"V krajním případě lekci zkrátíme."],
+["Jak pokládáme odložené lyže na svahu?",["Napříč svahem nebo je zapíchneme do sněhu","Ve směru spádnice","Na sebe","Kamkoli na okraj"],"Aby se nerozjely."]]},
+{id:"skupina",t:"9.5 Organizace skupiny",q:[
+["Jaký je maximální počet klientů ve skupině?",["10 (u malých dětí a úplných začátečníků méně)","8","12","15"],"Max. 10 klientů."],
+["Jak stojí skupina při výkladu?",["Zády ke slunci a větru, instruktor čelem","Čelem ke slunci","Instruktor zády ke svahu i skupině","Kdekoli"],"Klienti dobře vidí a slyší, instruktor vidí svah nad skupinou."],
+["Jaké postavení je ideální s dětmi?",["Kruh; mluvíme ve výšce jejich očí a brýle posuneme na přilbu","Řada za sebou","Polokruh s instruktorem nad nimi","Děti sedí na lyžích"],"Děti mají vidět naše oči."],
+["Jak zastavuje skupina?",["Instruktor zastaví první pod místem; klienti nad ním a vedle sebe","Klienti zastaví za sebou do jedné stopy","Instruktor zastaví poslední","Pod terénním zlomem"],"Vždy na okraji, širokém a přehledném místě."],
+["Která forma jízdy je nejlepší pro pozorování a zpětnou vazbu?",["Jednotlivě k instruktorovi","Hadík za instruktorem","Instruktor na konci","Ve dvojicích"],"Instruktor stojí dole, klienti jedou po jednom na signál."],
+["Koho zařadíme na konec „hadíka“?",["Nejjistějšího klienta","Nejslabšího klienta","Nejmladší dítě","Instruktora"],"Na konec zástupu patří nejjistější klient."],
+["Jaké signály dohodneme na začátku lekce?",["STOP, KE MNĚ, ZA MNOU, ČEKEJTE","START, RYCHLE, POMALU","VLEVO, VPRAVO, ROVNĚ","POZOR, PAUZA, KONEC"],"Signály: STOP, KU MNE, ZA MNOU, ČAKAJTE."],
+["Co udělá ten, kdo se ztratí?",["Zastaví na okraji trati a čeká, nebo jde na dohodnuté místo","Jede sám dolů do školy","Jede k nejbližšímu vleku","Volá rodiče"],"To je jedno z pravidel skupiny."],
+["Kolik pomůcek denně u dětí stačí?",["1–2","3–4","5 a víc","Žádná"],"Denně stačí 1–2 pomůcky."],
+["Co dávají dětem rituály (píseň na začátku a konci, čaj v půlce)?",["Jistotu","Rychlost","Soutěživost","Volnost"],"Rituály dávají dětem jistotu."]]},
+{id:"lekce",t:"9.6 Organizace lekce",q:[
+["Co znamená SMART cíl?",["Specifický, Měřitelný, Atraktivní, Realistický, Termínovaný","Silný, Moderní, Aktivní, Rychlý, Trvalý","Sportovní, Motivující, Akční, Rozumný, Tvůrčí","Samostatný, Metodický, Adekvátní, Rytmický, Technický"],"Cíl podle SMART."],
+["Co je jednou z nejčastějších brzd učení?",["Příliš náročný terén","Krátký svah s vlekem","Hodně opakování","Jasný cíl"],"Terén volíme tak, aby klient co nejvíc jezdil."],
+["Co pomáhá klientovi, který má strach?",["Lehký terén; nejdřív ztížit úlohu, až potom terén; povzbudivá zpětná vazba","Delší jízdy a celostní úlohy","Rychlý přesun na těžší terén","Dlouhé teoretické vysvětlení"],"U strachu nejdřív ztěžujeme úlohu, ne terén."],
+["Co pomáhá sportovnímu, motivovanému klientovi?",["Delší jízdy, celostní úlohy, krátké vysvětlení, upozornit na rizika","Kratší jízdy a dílčí kroky","Lehký terén","Přesné detailní vysvětlení"],"Motivovaný klient chce jezdit – a potřebuje upozornit na rizika."],
+["Co obsahuje hlavní část lekce?",["Nácvik nového prvku podle metodických řad (kap. 1–8), procvičování, variace, hry","Kontrolu výstroje a rozcvičení","Volnou jízdu a zhodnocení","Rozloučení a předání dětí"],"Úvodní část = přivítání, výstroj, rozcvička; závěrečná = volná jízda, zpětná vazba."],
+["Jaký je správný postup při nácviku nového prvku?",["Vysvětli → Ukaž → Vyzkoušejte → Pozoruj → Zpětná vazba → Opakuj a obměňuj","Ukaž → Vysvětli → Pozoruj → Vyzkoušejte","Vyzkoušejte → Vysvětli → Ukaž","Vysvětli → Vyzkoušejte → Ukaž → Opakuj"],"Šest kroků v tomto pořadí."],
+["Jak dlouhé má být vysvětlení?",["Stručné, max. 1–2 klíčové body, včetně toho, k čemu cvičení slouží","Co nejpodrobnější","Alespoň 5 minut","Vysvětlení vynecháváme"],"Výklad nenatahujeme – klienti zkoušejí hned."],
+["Jaká má být zpětná vazba?",["Konkrétní, pozitivně formulovaná, vždy jeden bod","Souhrnná za celou lekci","Hlavně kritická","Obecná pro celou skupinu"],"Vždy jeden bod najednou."],
+["Jak vypadá kruh plánování?",["Zhodnocení úrovně → cíl → plán → realizace → reflexe","Cíl → realizace → plán","Plán → reflexe → cíl","Realizace → zhodnocení → konec"],"Po lekci instruktor provádí krátkou reflexi."],
+["Co má vždy přednost před plánem lekce?",["Bezpečnost","Přání rodičů","Délka lekce","Počet cvičení"],"Bezpečnost má vždy přednost."]]}
+];
+
+const L="ABCD";
+let st={};try{st=JSON.parse(localStorage.getItem("lyz-testy")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("lyz-testy",JSON.stringify(st))}catch(e){}};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const order={};
+const ord=(c,i)=>{const k=c.id+i;return order[k]||(order[k]=shuf([0,1,2,3]))};
+const ans=c=>st[c.id]||(st[c.id]={});
+const score=c=>{const a=ans(c);let ok=0,n=0;for(const k in a){n++;if(a[k]===0)ok++}return{ok,n}};
+let cur=C.find(c=>c.id===location.hash.slice(1))||C[0];
+
+const chips=document.getElementById("chips"),app=document.getElementById("app");
+function drawChips(){
+  chips.innerHTML=C.map(c=>{const s=score(c),d=s.n===c.q.length;return `<button class="chip" data-id="${c.id}" aria-pressed="${c===cur}"><b>${c.t.split(" ")[0]}</b>${c.t.replace(/^\S+\s?/,"").replace(/^– /,"")||""}<span class="s${d?" done":""}">${s.n?s.ok+"/"+c.q.length:c.q.length}</span></button>`}).join("");
+}
+function draw(){
+  const a=ans(cur),s=score(cur),tot=cur.q.length,idx=C.indexOf(cur);
+  app.innerHTML=`<div class="head"><div><div class="k">Kapitola ${idx+1} z ${C.length} · ${tot} otázek</div><h2>${cur.t}</h2></div>
+  <div class="meter"><div class="bar"><i style="width:${s.n/tot*100}%"></i></div><small>Zodpovězeno ${s.n}/${tot} · správně ${s.ok}</small></div></div>
+  <div class="tools"><button class="btn" data-a="reset">Začít znovu</button><button class="btn" data-a="mix">Zamíchat odpovědi</button></div>
+  ${cur.q.map((q,i)=>{const pick=a[i],done=pick!==undefined;return `<section class="q"><h3><span>${i+1}.</span>${q[0]}</h3><div class="opts">${ord(cur,i).map((o,j)=>{let cl="";if(done){if(o===0)cl="ok";else if(o===pick)cl="bad"}return `<button class="opt ${cl}" data-q="${i}" data-o="${o}" ${done?"disabled":""}><span class="l">${L[j]}</span><span>${q[1][o]}</span></button>`}).join("")}</div>${done?`<div class="ex"><b>${pick===0?"Správně.":"Špatně – správně je: "+q[1][0]+"."}</b> ${q[2]}</div>`:""}</section>`}).join("")}
+  ${s.n===tot?`<div class="res"><div><div class="big">${s.ok}/${tot}</div><p>${s.ok===tot?"Bez chyby, výborně.":s.ok/tot>=.75?"Dobrá práce – projdi si chybné odpovědi.":"Tuhle kapitolu si ještě zopakuj."}</p></div><div class="tools" style="margin:0"><button class="btn ghost" data-a="reset">Zkusit znovu</button>${idx<C.length-1?`<button class="btn" data-a="next">Další kapitola →</button>`:""}</div></div>`:""}`;
+  drawChips();
+}
+function go(c){cur=c;history.replaceState(null,"","#"+c.id);draw();window.scrollTo({top:0,behavior:"smooth"})}
+chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)go(C.find(c=>c.id===b.dataset.id))});
+app.addEventListener("click",e=>{
+  const o=e.target.closest(".opt");
+  if(o&&!o.disabled){ans(cur)[o.dataset.q]=+o.dataset.o;save();const y=window.scrollY;draw();window.scrollTo(0,y);return}
+  const b=e.target.closest("[data-a]");if(!b)return;
+  const act=b.dataset.a;
+  if(act==="reset"){st[cur.id]={};save();cur.q.forEach((_,i)=>delete order[cur.id+i]);go(cur)}
+  if(act==="mix"){cur.q.forEach((_,i)=>delete order[cur.id+i]);draw()}
+  if(act==="next")go(C[C.indexOf(cur)+1]);
+});
+window.addEventListener("hashchange",()=>{const c=C.find(c=>c.id===location.hash.slice(1));if(c&&c!==cur){cur=c;draw()}});
+draw();
+}
+</script>
+</body>
+</html>
